@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% block title %}Personalize Your Learning{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gradient-to-br from-emerald-50 to-teal-50">
+    <div class="max-w-3xl mx-auto px-4 py-12">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center space-x-2">
+                <div class="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                </div>
+                <span class="text-2xl font-bold text-gray-900">BioMentor</span>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <!-- Progress Bar -->
+            <div class="bg-gray-100 h-2">
+                <div class="bg-emerald-500 h-full w-1/3 rounded-r-full transition-all duration-500" id="progress-bar"></div>
+            </div>
+            
+            <form method="POST" action="{% url 'accounts:onboarding' %}" x-data="onboardingForm()" class="p-8">
+                {% csrf_token %}
+                
+                <!-- Step 1: Education Level -->
+                <div x-show="step === 1" x-transition>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Tell us about yourself</h2>
+                    <p class="text-gray-500 mb-6">This helps us personalize your learning experience</p>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                What's your education level?
+                            </label>
+                            <div class="grid grid-cols-2 gap-3">
+                                {% for value, label in form.education_level.field.choices %}
+                                <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="educationLevel === '{{ value }}' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                    <input type="radio" name="education_level" value="{{ value }}" class="sr-only"
+                                           x-model="educationLevel">
+                                    <div class="flex items-center">
+                                        <div class="w-5 h-5 rounded-full border-2 mr-3 flex items-center justify-center"
+                                             :class="educationLevel === '{{ value }}' ? 'border-emerald-500' : 'border-gray-300'">
+                                            <div x-show="educationLevel === '{{ value }}'" class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                                        </div>
+                                        <span class="font-medium text-gray-700">{{ label }}</span>
+                                    </div>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Your institution (optional)
+                            </label>
+                            {{ form.institution }}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Field of study
+                            </label>
+                            {{ form.field_of_study }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Learning Preferences -->
+                <div x-show="step === 2" x-transition>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">How do you learn best?</h2>
+                    <p class="text-gray-500 mb-6">We'll adapt content to match your learning style</p>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                What's your learning style?
+                            </label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="learningStyle === 'visual' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                                       @click="learningStyle = 'visual'">
+                                    <input type="radio" name="learning_style" value="visual" class="sr-only" x-model="learningStyle">
+                                    <div class="text-center w-full">
+                                        <div class="w-12 h-12 mx-auto mb-2 rounded-xl bg-purple-100 flex items-center justify-center">
+                                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                            </svg>
+                                        </div>
+                                        <span class="font-semibold text-gray-700">Visual</span>
+                                        <p class="text-xs text-gray-500 mt-1">Diagrams & videos</p>
+                                    </div>
+                                </label>
+                                
+                                <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="learningStyle === 'reading' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                                       @click="learningStyle = 'reading'">
+                                    <input type="radio" name="learning_style" value="reading" class="sr-only" x-model="learningStyle">
+                                    <div class="text-center w-full">
+                                        <div class="w-12 h-12 mx-auto mb-2 rounded-xl bg-blue-100 flex items-center justify-center">
+                                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                            </svg>
+                                        </div>
+                                        <span class="font-semibold text-gray-700">Reading</span>
+                                        <p class="text-xs text-gray-500 mt-1">Text & articles</p>
+                                    </div>
+                                </label>
+                                
+                                <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="learningStyle === 'auditory' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                                       @click="learningStyle = 'auditory'">
+                                    <input type="radio" name="learning_style" value="auditory" class="sr-only" x-model="learningStyle">
+                                    <div class="text-center w-full">
+                                        <div class="w-12 h-12 mx-auto mb-2 rounded-xl bg-amber-100 flex items-center justify-center">
+                                            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                                            </svg>
+                                        </div>
+                                        <span class="font-semibold text-gray-700">Auditory</span>
+                                        <p class="text-xs text-gray-500 mt-1">Audio & lectures</p>
+                                    </div>
+                                </label>
+                                
+                                <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="learningStyle === 'kinesthetic' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                                       @click="learningStyle = 'kinesthetic'">
+                                    <input type="radio" name="learning_style" value="kinesthetic" class="sr-only" x-model="learningStyle">
+                                    <div class="text-center w-full">
+                                        <div class="w-12 h-12 mx-auto mb-2 rounded-xl bg-emerald-100 flex items-center justify-center">
+                                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                                            </svg>
+                                        </div>
+                                        <span class="font-semibold text-gray-700">Hands-on</span>
+                                        <p class="text-xs text-gray-500 mt-1">Practice & labs</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                Your current knowledge level
+                            </label>
+                            <div class="grid grid-cols-4 gap-2">
+                                <label class="relative flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="difficulty == 1 ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                                       @click="difficulty = 1">
+                                    <input type="radio" name="preferred_difficulty" value="1" class="sr-only" x-model="difficulty">
+                                    <span class="text-2xl mb-1">🌱</span>
+                                    <span class="text-xs font-medium text-gray-600">Beginner</span>
+                                </label>
+                                <label class="relative flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="difficulty == 2 ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                                       @click="difficulty = 2">
+                                    <input type="radio" name="preferred_difficulty" value="2" class="sr-only" x-model="difficulty">
+                                    <span class="text-2xl mb-1">🌿</span>
+                                    <span class="text-xs font-medium text-gray-600">Intermediate</span>
+                                </label>
+                                <label class="relative flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="difficulty == 3 ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                                       @click="difficulty = 3">
+                                    <input type="radio" name="preferred_difficulty" value="3" class="sr-only" x-model="difficulty">
+                                    <span class="text-2xl mb-1">🌳</span>
+                                    <span class="text-xs font-medium text-gray-600">Advanced</span>
+                                </label>
+                                <label class="relative flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                       :class="difficulty == 4 ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                                       @click="difficulty = 4">
+                                    <input type="radio" name="preferred_difficulty" value="4" class="sr-only" x-model="difficulty">
+                                    <span class="text-2xl mb-1">🎓</span>
+                                    <span class="text-xs font-medium text-gray-600">Expert</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Daily study goal (minutes)
+                            </label>
+                            <div class="flex items-center space-x-4">
+                                <input type="range" name="daily_study_goal" min="10" max="120" step="5" 
+                                       x-model="dailyGoal"
+                                       class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                <span class="w-16 text-center font-semibold text-emerald-600" x-text="dailyGoal + ' min'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Interests -->
+                <div x-show="step === 3" x-transition>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">What interests you most?</h2>
+                    <p class="text-gray-500 mb-6">Select topics you want to focus on (choose at least 3)</p>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {% for topic in biotech_topics %}
+                        <label class="relative flex items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                               :class="selectedInterests.includes('{{ topic }}') ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'"
+                               @click="toggleInterest('{{ topic }}')">
+                            <input type="checkbox" name="interests" value="{{ topic }}" class="sr-only"
+                                   :checked="selectedInterests.includes('{{ topic }}')">
+                            <div class="flex items-center w-full">
+                                <div class="w-5 h-5 rounded border-2 mr-2 flex items-center justify-center"
+                                     :class="selectedInterests.includes('{{ topic }}') ? 'border-emerald-500 bg-emerald-500' : 'border-gray-300'">
+                                    <svg x-show="selectedInterests.includes('{{ topic }}')" class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <span class="text-sm font-medium text-gray-700">{{ topic }}</span>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    
+                    <p class="mt-4 text-sm text-gray-500" x-show="selectedInterests.length < 3">
+                        Select at least <span class="font-semibold" x-text="3 - selectedInterests.length"></span> more topic(s)
+                    </p>
+                </div>
+                
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between mt-8 pt-6 border-t border-gray-100">
+                    <button type="button" 
+                            x-show="step > 1"
+                            @click="step--; updateProgress()"
+                            class="px-6 py-2.5 text-gray-600 font-medium rounded-lg hover:bg-gray-100 transition-colors">
+                        Back
+                    </button>
+                    <div x-show="step === 1"></div>
+                    
+                    <button type="button" 
+                            x-show="step < 3"
+                            @click="step++; updateProgress()"
+                            class="px-6 py-2.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors">
+                        Continue
+                    </button>
+                    
+                    <button type="submit"
+                            x-show="step === 3"
+                            :disabled="selectedInterests.length < 3"
+                            :class="selectedInterests.length < 3 ? 'bg-gray-300 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'"
+                            class="px-6 py-2.5 text-white font-semibold rounded-lg transition-colors">
+                        Start Learning
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function onboardingForm() {
+    return {
+        step: 1,
+        educationLevel: 'undergraduate',
+        learningStyle: 'visual',
+        difficulty: 2,
+        dailyGoal: 30,
+        selectedInterests: [],
+        
+        toggleInterest(topic) {
+            if (this.selectedInterests.includes(topic)) {
+                this.selectedInterests = this.selectedInterests.filter(t => t !== topic);
+            } else {
+                this.selectedInterests.push(topic);
+            }
+        },
+        
+        updateProgress() {
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = (this.step / 3 * 100) + '%';
+        }
+    }
+}
+</script>
+{% endblock %}

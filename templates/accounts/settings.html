@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">Settings</h1>
+        <p class="text-gray-500">Manage your account and preferences</p>
+    </div>
+    
+    <div x-data="{ activeTab: 'profile' }" class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <!-- Tab Navigation -->
+        <div class="border-b border-gray-200">
+            <nav class="flex -mb-px">
+                <button @click="activeTab = 'profile'" 
+                        :class="activeTab === 'profile' ? 'border-emerald-500 text-emerald-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="flex-1 py-4 px-4 text-center border-b-2 font-medium text-sm transition-colors">
+                    Profile
+                </button>
+                <button @click="activeTab = 'learning'"
+                        :class="activeTab === 'learning' ? 'border-emerald-500 text-emerald-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="flex-1 py-4 px-4 text-center border-b-2 font-medium text-sm transition-colors">
+                    Learning
+                </button>
+                <button @click="activeTab = 'notifications'"
+                        :class="activeTab === 'notifications' ? 'border-emerald-500 text-emerald-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="flex-1 py-4 px-4 text-center border-b-2 font-medium text-sm transition-colors">
+                    Notifications
+                </button>
+                <button @click="activeTab = 'account'"
+                        :class="activeTab === 'account' ? 'border-emerald-500 text-emerald-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="flex-1 py-4 px-4 text-center border-b-2 font-medium text-sm transition-colors">
+                    Account
+                </button>
+            </nav>
+        </div>
+        
+        <!-- Profile Tab -->
+        <div x-show="activeTab === 'profile'" class="p-6">
+            <form method="POST" action="{% url 'accounts:settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="profile">
+                
+                <div class="space-y-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                            <input type="text" name="first_name" value="{{ user.first_name }}"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                            <input type="text" name="last_name" value="{{ user.last_name }}"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" name="email" value="{{ user.email }}"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Education Level</label>
+                        <select name="education_level"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                            <option value="high_school" {% if user.education_level == 'high_school' %}selected{% endif %}>High School</option>
+                            <option value="undergraduate" {% if user.education_level == 'undergraduate' %}selected{% endif %}>Undergraduate</option>
+                            <option value="graduate" {% if user.education_level == 'graduate' %}selected{% endif %}>Graduate</option>
+                            <option value="professional" {% if user.education_level == 'professional' %}selected{% endif %}>Professional</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Institution</label>
+                        <input type="text" name="institution" value="{{ user.institution|default:'' }}"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                               placeholder="Your school or university">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Field of Study</label>
+                        <input type="text" name="field_of_study" value="{{ user.field_of_study|default:'' }}"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                               placeholder="e.g., Molecular Biology">
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-6 py-2 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Learning Tab -->
+        <div x-show="activeTab === 'learning'" x-cloak class="p-6">
+            <form method="POST" action="{% url 'accounts:settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="learning">
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Learning Style</label>
+                        <div class="grid grid-cols-2 gap-3" x-data="{ style: '{{ user.learning_style }}' }">
+                            <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                   :class="style === 'visual' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                <input type="radio" name="learning_style" value="visual" class="sr-only" x-model="style">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center mr-3">
+                                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium text-gray-700">Visual</span>
+                                        <p class="text-xs text-gray-500">Diagrams & videos</p>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                   :class="style === 'reading' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                <input type="radio" name="learning_style" value="reading" class="sr-only" x-model="style">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium text-gray-700">Reading</span>
+                                        <p class="text-xs text-gray-500">Text & articles</p>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                   :class="style === 'auditory' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                <input type="radio" name="learning_style" value="auditory" class="sr-only" x-model="style">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center mr-3">
+                                        <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium text-gray-700">Auditory</span>
+                                        <p class="text-xs text-gray-500">Audio & lectures</p>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="relative flex items-center p-4 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                   :class="style === 'kinesthetic' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                <input type="radio" name="learning_style" value="kinesthetic" class="sr-only" x-model="style">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center mr-3">
+                                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium text-gray-700">Hands-on</span>
+                                        <p class="text-xs text-gray-500">Practice & labs</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div x-data="{ difficulty: {{ user.preferred_difficulty }} }">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Difficulty Level</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <label class="relative flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                   :class="difficulty == 1 ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                <input type="radio" name="preferred_difficulty" value="1" class="sr-only" x-model="difficulty">
+                                <span class="text-2xl mb-1">🌱</span>
+                                <span class="text-xs font-medium text-gray-600">Beginner</span>
+                            </label>
+                            <label class="relative flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                   :class="difficulty == 2 ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                <input type="radio" name="preferred_difficulty" value="2" class="sr-only" x-model="difficulty">
+                                <span class="text-2xl mb-1">🌿</span>
+                                <span class="text-xs font-medium text-gray-600">Intermediate</span>
+                            </label>
+                            <label class="relative flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                   :class="difficulty == 3 ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                <input type="radio" name="preferred_difficulty" value="3" class="sr-only" x-model="difficulty">
+                                <span class="text-2xl mb-1">🌳</span>
+                                <span class="text-xs font-medium text-gray-600">Advanced</span>
+                            </label>
+                            <label class="relative flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer hover:border-emerald-300 transition-colors"
+                                   :class="difficulty == 4 ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                                <input type="radio" name="preferred_difficulty" value="4" class="sr-only" x-model="difficulty">
+                                <span class="text-2xl mb-1">🎓</span>
+                                <span class="text-xs font-medium text-gray-600">Expert</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div x-data="{ goal: {{ user.daily_study_goal }} }">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Daily Study Goal</label>
+                        <div class="flex items-center space-x-4">
+                            <input type="range" name="daily_study_goal" min="10" max="120" step="5" x-model="goal"
+                                   class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                            <span class="w-20 text-center font-semibold text-emerald-600" x-text="goal + ' min'"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-6 py-2 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors">
+                            Save Preferences
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Notifications Tab -->
+        <div x-show="activeTab === 'notifications'" x-cloak class="p-6">
+            <form method="POST" action="{% url 'accounts:settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="notifications">
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <h3 class="font-medium text-gray-900">Daily Reminders</h3>
+                            <p class="text-sm text-gray-500">Get reminded to study every day</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="daily_reminders" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <h3 class="font-medium text-gray-900">Quiz Results</h3>
+                            <p class="text-sm text-gray-500">Notifications about your quiz performance</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="quiz_notifications" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <h3 class="font-medium text-gray-900">Weekly Reports</h3>
+                            <p class="text-sm text-gray-500">Receive weekly progress summaries</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="weekly_reports" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <h3 class="font-medium text-gray-900">Achievement Alerts</h3>
+                            <p class="text-sm text-gray-500">Get notified when you earn achievements</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="achievement_alerts" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex justify-end pt-4">
+                        <button type="submit" class="px-6 py-2 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors">
+                            Save Notifications
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Account Tab -->
+        <div x-show="activeTab === 'account'" x-cloak class="p-6">
+            <div class="space-y-6">
+                <!-- Change Password -->
+                <div class="border-b border-gray-200 pb-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Change Password</h3>
+                    <form method="POST" action="{% url 'accounts:settings' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="password">
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+                                <input type="password" name="current_password"
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+                                <input type="password" name="new_password"
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
+                                <input type="password" name="confirm_password"
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-6 py-2 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors">
+                                    Update Password
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Danger Zone -->
+                <div class="pt-4">
+                    <h3 class="text-lg font-medium text-red-600 mb-4">Danger Zone</h3>
+                    <div class="border border-red-200 rounded-lg p-4 bg-red-50">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-medium text-red-900">Delete Account</h4>
+                                <p class="text-sm text-red-700">Permanently delete your account and all data</p>
+                            </div>
+                            <button type="button" 
+                                    onclick="if(confirm('Are you sure you want to delete your account? This action cannot be undone.')) { document.getElementById('delete-form').submit(); }"
+                                    class="px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors">
+                                Delete Account
+                            </button>
+                        </div>
+                    </div>
+                    <form id="delete-form" method="POST" action="{% url 'accounts:settings' %}" class="hidden">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="delete">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

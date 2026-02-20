@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }} - BioMentor{% endblock %}
+
+{% block extra_head %}
+<style>
+    [x-cloak] { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50" x-data="quizApp()">
+    <!-- Quiz Header -->
+    <div class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Quiz Info -->
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'assessments:quiz_list' %}" 
+                       class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                       @click="confirmExit($event)">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="font-semibold text-gray-900">{{ quiz.title }}</h1>
+                        <p class="text-sm text-gray-500">Question <span x-text="currentQuestion + 1"></span> of {{ questions|length }}</p>
+                    </div>
+                </div>
+                
+                <!-- Timer -->
+                {% if quiz.time_limit %}
+                <div class="flex items-center gap-2 px-4 py-2 rounded-lg"
+                     :class="timeRemaining < 60 ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-700'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="font-mono font-semibold" x-text="formatTime(timeRemaining)"></span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mt-4">
+                <div class="flex gap-1">
+                    {% for question in questions %}
+                    <div class="flex-1 h-2 rounded-full transition-all"
+                         :class="{
+                             'bg-emerald-500': answers[{{ forloop.counter0 }}] !== null && currentQuestion > {{ forloop.counter0 }},
+                             'bg-emerald-300': currentQuestion === {{ forloop.counter0 }},
+                             'bg-gray-200': answers[{{ forloop.counter0 }}] === null && currentQuestion !== {{ forloop.counter0 }}
+                         }"></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quiz Content -->
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <form method="POST" action="{% url 'assessments:submit_quiz' quiz.slug %}" id="quiz-form">
+            {% csrf_token %}
+            
+            {% for question in questions %}
+            <div x-show="currentQuestion === {{ forloop.counter0 }}" x-cloak class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <!-- Question Header -->
+                <div class="p-6 border-b border-gray-100">
+                    <div class="flex items-start gap-4">
+                        <span class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 font-bold flex items-center justify-center flex-shrink-0">
+                            {{ forloop.counter }}
+                        </span>
+                        <div>
+                            <p class="text-lg font-medium text-gray-900">{{ question.question_text }}</p>
+                            {% if question.explanation %}
+                            <button type="button" @click="showHint = !showHint" class="text-sm text-emerald-600 hover:text-emerald-700 mt-2">
+                                💡 Show hint
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Question Image -->
+                {% if question.image %}
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
+                    <img src="{{ question.image.url }}" alt="Question diagram" class="max-h-64 mx-auto rounded-lg">
+                </div>
+                {% endif %}
+                
+                <!-- Answer Options -->
+                <div class="p-6">
+                    {% if question.question_type == 'multiple_choice' %}
+                    <div class="space-y-3">
+                        {% for answer in question.answers.all %}
+                        <label class="flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300"
+                               :class="answers[{{ forloop.parentloop.counter0 }}] === '{{ answer.id }}' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                            <input type="radio" 
+                                   name="question_{{ question.id }}" 
+                                   value="{{ answer.id }}"
+                                   class="sr-only"
+                                   @change="answers[{{ forloop.parentloop.counter0 }}] = '{{ answer.id }}'">
+                            <div class="w-6 h-6 rounded-full border-2 mr-4 flex items-center justify-center"
+                                 :class="answers[{{ forloop.parentloop.counter0 }}] === '{{ answer.id }}' ? 'border-emerald-500' : 'border-gray-300'">
+                                <div x-show="answers[{{ forloop.parentloop.counter0 }}] === '{{ answer.id }}'" class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                            </div>
+                            <span class="text-gray-700">{{ answer.answer_text }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    
+                    {% elif question.question_type == 'true_false' %}
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="flex items-center justify-center p-6 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300"
+                               :class="answers[{{ forloop.counter0 }}] === 'true' ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'">
+                            <input type="radio" name="question_{{ question.id }}" value="true" class="sr-only"
+                                   @change="answers[{{ forloop.counter0 }}] = 'true'">
+                            <div class="text-center">
+                                <div class="w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-2"
+                                     :class="answers[{{ forloop.counter0 }}] === 'true' ? 'bg-emerald-500' : 'bg-gray-200'">
+                                    <svg class="w-6 h-6" :class="answers[{{ forloop.counter0 }}] === 'true' ? 'text-white' : 'text-gray-500'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <span class="font-semibold text-gray-700">True</span>
+                            </div>
+                        </label>
+                        
+                        <label class="flex items-center justify-center p-6 border-2 rounded-xl cursor-pointer transition-all hover:border-red-300"
+                               :class="answers[{{ forloop.counter0 }}] === 'false' ? 'border-red-500 bg-red-50' : 'border-gray-200'">
+                            <input type="radio" name="question_{{ question.id }}" value="false" class="sr-only"
+                                   @change="answers[{{ forloop.counter0 }}] = 'false'">
+                            <div class="text-center">
+                                <div class="w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-2"
+                                     :class="answers[{{ forloop.counter0 }}] === 'false' ? 'bg-red-500' : 'bg-gray-200'">
+                                    <svg class="w-6 h-6" :class="answers[{{ forloop.counter0 }}] === 'false' ? 'text-white' : 'text-gray-500'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </div>
+                                <span class="font-semibold text-gray-700">False</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    {% elif question.question_type == 'short_answer' %}
+                    <div>
+                        <textarea name="question_{{ question.id }}" 
+                                  rows="4" 
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
+                                  placeholder="Type your answer here..."
+                                  @input="answers[{{ forloop.counter0 }}] = $event.target.value"></textarea>
+                        <p class="text-sm text-gray-500 mt-2">Be concise and specific in your answer</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Navigation Buttons -->
+            <div class="flex items-center justify-between mt-8">
+                <button type="button" 
+                        x-show="currentQuestion > 0"
+                        @click="currentQuestion--"
+                        class="flex items-center gap-2 px-6 py-3 text-gray-600 font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Previous
+                </button>
+                <div x-show="currentQuestion === 0"></div>
+                
+                <button type="button" 
+                        x-show="currentQuestion < {{ questions|length }} - 1"
+                        @click="currentQuestion++"
+                        class="flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors">
+                    Next
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+                
+                <button type="submit" 
+                        x-show="currentQuestion === {{ questions|length }} - 1"
+                        class="flex items-center gap-2 px-8 py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Submit Quiz
+                </button>
+            </div>
+        </form>
+        
+        <!-- Question Navigator -->
+        <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h3 class="font-semibold text-gray-900 mb-4">Question Navigator</h3>
+            <div class="flex flex-wrap gap-2">
+                {% for question in questions %}
+                <button type="button"
+                        @click="currentQuestion = {{ forloop.counter0 }}"
+                        class="w-10 h-10 rounded-lg font-medium transition-all"
+                        :class="{
+                            'bg-emerald-500 text-white': currentQuestion === {{ forloop.counter0 }},
+                            'bg-emerald-100 text-emerald-700': answers[{{ forloop.counter0 }}] !== null && currentQuestion !== {{ forloop.counter0 }},
+                            'bg-gray-100 text-gray-600 hover:bg-gray-200': answers[{{ forloop.counter0 }}] === null && currentQuestion !== {{ forloop.counter0 }}
+                        }">
+                    {{ forloop.counter }}
+                </button>
+                {% endfor %}
+            </div>
+            <p class="text-sm text-gray-500 mt-4">
+                <span class="inline-block w-3 h-3 bg-emerald-100 rounded mr-1"></span> Answered
+                <span class="inline-block w-3 h-3 bg-gray-100 rounded ml-3 mr-1"></span> Not answered
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+function quizApp() {
+    return {
+        currentQuestion: 0,
+        answers: Array({{ questions|length }}).fill(null),
+        timeRemaining: {{ quiz.time_limit|default:0 }} * 60,
+        
+        init() {
+            {% if quiz.time_limit %}
+            this.startTimer();
+            {% endif %}
+        },
+        
+        startTimer() {
+            setInterval(() => {
+                if (this.timeRemaining > 0) {
+                    this.timeRemaining--;
+                    if (this.timeRemaining === 0) {
+                        document.getElementById('quiz-form').submit();
+                    }
+                }
+            }, 1000);
+        },
+        
+        formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        },
+        
+        confirmExit(event) {
+            const answered = this.answers.filter(a => a !== null).length;
+            if (answered > 0) {
+                if (!confirm('Are you sure you want to exit? Your progress will be lost.')) {
+                    event.preventDefault();
+                }
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

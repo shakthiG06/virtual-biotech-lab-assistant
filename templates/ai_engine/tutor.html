@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% block title %}AI Tutor - BioMentor{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gray-50 flex flex-col" x-data="chatApp()">
+    <!-- Chat Header -->
+    <div class="bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'learning:dashboard' %}" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </a>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="font-semibold text-gray-900">BioMentor AI</h1>
+                            <p class="text-sm text-emerald-600">
+                                <span class="inline-block w-2 h-2 bg-emerald-500 rounded-full mr-1"></span>
+                                Online
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button @click="clearChat()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="New Chat">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chat Messages -->
+    <div class="flex-1 overflow-y-auto" id="chat-container">
+        <div class="max-w-4xl mx-auto px-4 py-8">
+            <!-- Welcome Message -->
+            <div x-show="messages.length === 0" class="text-center py-12">
+                <div class="w-20 h-20 mx-auto rounded-2xl gradient-primary flex items-center justify-center mb-6">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Hi, I'm BioMentor AI!</h2>
+                <p class="text-gray-500 mb-8 max-w-md mx-auto">Your personal biotechnology tutor. Ask me anything about molecular biology, genetics, biochemistry, and more!</p>
+                
+                <!-- Suggested Topics -->
+                <div class="flex flex-wrap justify-center gap-3 max-w-lg mx-auto">
+                    <button @click="sendMessage('Explain how DNA replication works')"
+                            class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:border-emerald-300 hover:bg-emerald-50 transition-colors">
+                        🧬 DNA Replication
+                    </button>
+                    <button @click="sendMessage('What is CRISPR and how does it work?')"
+                            class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:border-emerald-300 hover:bg-emerald-50 transition-colors">
+                        ✂️ CRISPR Technology
+                    </button>
+                    <button @click="sendMessage('Explain protein synthesis')"
+                            class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:border-emerald-300 hover:bg-emerald-50 transition-colors">
+                        🔬 Protein Synthesis
+                    </button>
+                    <button @click="sendMessage('What are stem cells and their applications?')"
+                            class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:border-emerald-300 hover:bg-emerald-50 transition-colors">
+                        🦠 Stem Cells
+                    </button>
+                    <button @click="sendMessage('Explain enzyme kinetics')"
+                            class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:border-emerald-300 hover:bg-emerald-50 transition-colors">
+                        ⚗️ Enzyme Kinetics
+                    </button>
+                    <button @click="sendMessage('How does PCR work?')"
+                            class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:border-emerald-300 hover:bg-emerald-50 transition-colors">
+                        🧪 PCR Technique
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Messages -->
+            <div class="space-y-6">
+                <template x-for="(message, index) in messages" :key="index">
+                    <div :class="message.role === 'user' ? 'flex justify-end' : ''">
+                        <div :class="message.role === 'user' ? 'max-w-[80%]' : 'max-w-full'">
+                            <!-- User Message -->
+                            <div x-show="message.role === 'user'" class="bg-emerald-600 text-white rounded-2xl rounded-br-md px-5 py-3">
+                                <p x-text="message.content"></p>
+                            </div>
+                            
+                            <!-- AI Message -->
+                            <div x-show="message.role === 'assistant'" class="flex gap-4">
+                                <div class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                    </svg>
+                                </div>
+                                <div class="bg-white rounded-2xl rounded-tl-md shadow-sm border border-gray-100 px-5 py-4 flex-1">
+                                    <div class="prose prose-emerald max-w-none" x-html="formatMarkdown(message.content)"></div>
+                                    
+                                    <!-- AI Actions -->
+                                    <div class="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100">
+                                        <button @click="copyMessage(message.content)" class="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Copy">
+                                            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                                            </svg>
+                                        </button>
+                                        <button @click="regenerate(index)" class="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Regenerate">
+                                            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                
+                <!-- Loading Indicator -->
+                <div x-show="isLoading" class="flex gap-4">
+                    <div class="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <div class="bg-white rounded-2xl rounded-tl-md shadow-sm border border-gray-100 px-5 py-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+                            <div class="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+                            <div class="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chat Input -->
+    <div class="bg-white border-t border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 py-4">
+            <form @submit.prevent="handleSubmit()" class="flex items-end gap-4">
+                <div class="flex-1 relative">
+                    <textarea x-model="input" 
+                              @keydown.enter.prevent="if (!$event.shiftKey) handleSubmit()"
+                              placeholder="Ask me anything about biotechnology..."
+                              rows="1"
+                              class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
+                              :class="isLoading ? 'opacity-50' : ''"
+                              :disabled="isLoading"></textarea>
+                </div>
+                <button type="submit" 
+                        :disabled="!input.trim() || isLoading"
+                        class="p-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                    </svg>
+                </button>
+            </form>
+            <p class="text-xs text-gray-400 mt-2 text-center">BioMentor AI can make mistakes. Consider verifying important information.</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+function chatApp() {
+    return {
+        messages: [],
+        input: '',
+        isLoading: false,
+        sessionId: null,
+        
+        init() {
+            // Check for context from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const context = urlParams.get('context') || urlParams.get('topic');
+            if (context) {
+                this.sendMessage(`Tell me about ${context}`);
+            }
+            
+            // Load previous session if exists
+            const savedSession = localStorage.getItem('biomentor_chat_session');
+            if (savedSession) {
+                try {
+                    const session = JSON.parse(savedSession);
+                    this.messages = session.messages || [];
+                    this.sessionId = session.sessionId;
+                } catch(e) {}
+            }
+        },
+        
+        async handleSubmit() {
+            if (!this.input.trim() || this.isLoading) return;
+            await this.sendMessage(this.input);
+            this.input = '';
+        },
+        
+        async sendMessage(content) {
+            this.messages.push({ role: 'user', content });
+            this.isLoading = true;
+            this.scrollToBottom();
+            
+            try {
+                const response = await fetch('{% url "ai_engine:send_message" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        message: content,
+                        session_id: this.sessionId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.messages.push({ role: 'assistant', content: data.response });
+                    this.sessionId = data.session_id;
+                    this.saveSession();
+                } else {
+                    this.messages.push({ 
+                        role: 'assistant', 
+                        content: 'I apologize, but I encountered an error. Please try again.' 
+                    });
+                }
+            } catch (error) {
+                this.messages.push({ 
+                    role: 'assistant', 
+                    content: 'I\'m having trouble connecting. Please check your internet connection and try again.' 
+                });
+            }
+            
+            this.isLoading = false;
+            this.scrollToBottom();
+        },
+        
+        formatMarkdown(content) {
+            if (typeof marked !== 'undefined') {
+                return marked.parse(content);
+            }
+            return content.replace(/\n/g, '<br>');
+        },
+        
+        copyMessage(content) {
+            navigator.clipboard.writeText(content);
+        },
+        
+        async regenerate(index) {
+            // Find the user message before this assistant message
+            if (index > 0 && this.messages[index].role === 'assistant') {
+                const userMessage = this.messages[index - 1].content;
+                this.messages.splice(index, 1);
+                await this.sendMessage(userMessage);
+            }
+        },
+        
+        clearChat() {
+            this.messages = [];
+            this.sessionId = null;
+            localStorage.removeItem('biomentor_chat_session');
+        },
+        
+        saveSession() {
+            localStorage.setItem('biomentor_chat_session', JSON.stringify({
+                messages: this.messages.slice(-20),  // Keep last 20 messages
+                sessionId: this.sessionId
+            }));
+        },
+        
+        scrollToBottom() {
+            this.$nextTick(() => {
+                const container = document.getElementById('chat-container');
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+    }
+}
+</script>
+
+<style>
+.prose h1, .prose h2, .prose h3 {
+    @apply font-bold text-gray-900 mt-4 mb-2;
+}
+.prose h1 { @apply text-xl; }
+.prose h2 { @apply text-lg; }
+.prose h3 { @apply text-base; }
+.prose p { @apply mb-3 text-gray-700; }
+.prose ul, .prose ol { @apply mb-3 pl-5; }
+.prose li { @apply mb-1; }
+.prose code {
+    @apply bg-gray-100 px-1.5 py-0.5 rounded text-sm text-gray-800;
+}
+.prose pre {
+    @apply bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto my-3;
+}
+.prose pre code {
+    @apply bg-transparent p-0;
+}
+.prose strong { @apply font-semibold; }
+.prose em { @apply italic; }
+</style>
+{% endblock %}

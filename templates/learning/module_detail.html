@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% block title %}{{ module.title }} - BioMentor{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="{% url 'learning:explore' %}" class="hover:text-emerald-600 transition-colors">Explore</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+        <a href="?category={{ module.category.slug }}" class="hover:text-emerald-600 transition-colors">{{ module.category.name }}</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+        <span class="text-gray-900">{{ module.title }}</span>
+    </nav>
+    
+    <!-- Module Header -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+        <div class="p-8" style="background: linear-gradient(135deg, {{ module.category.color|default:'#10b981' }}15 0%, {{ module.category.color|default:'#10b981' }}05 100%);">
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Module Icon -->
+                <div class="w-24 h-24 rounded-2xl flex items-center justify-center flex-shrink-0"
+                     style="background-color: {{ module.category.color|default:'#10b981' }}30">
+                    <span class="text-5xl">{{ module.icon|default:'🧬' }}</span>
+                </div>
+                
+                <!-- Module Info -->
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-3 py-1 text-sm rounded-full"
+                              style="background-color: {{ module.category.color|default:'#10b981' }}20; color: {{ module.category.color|default:'#10b981' }}">
+                            {{ module.category.name }}
+                        </span>
+                        <span class="px-3 py-1 text-sm rounded-full
+                            {% if module.difficulty == 1 %}bg-green-100 text-green-700
+                            {% elif module.difficulty == 2 %}bg-blue-100 text-blue-700
+                            {% elif module.difficulty == 3 %}bg-amber-100 text-amber-700
+                            {% else %}bg-purple-100 text-purple-700{% endif %}">
+                            {% if module.difficulty == 1 %}Beginner
+                            {% elif module.difficulty == 2 %}Intermediate
+                            {% elif module.difficulty == 3 %}Advanced
+                            {% else %}Expert{% endif %}
+                        </span>
+                    </div>
+                    
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-3">{{ module.title }}</h1>
+                    <p class="text-gray-600">{{ module.description }}</p>
+                    
+                    <!-- Stats -->
+                    <div class="flex flex-wrap items-center gap-6 mt-6">
+                        <div class="flex items-center gap-2 text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                            </svg>
+                            <span>{{ module.lessons.count }} lessons</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>{{ module.estimated_duration }} minutes</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
+                            </svg>
+                            <span>{{ module.enrolled_count|default:0 }} enrolled</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        {% if user_progress %}
+        <div class="px-8 py-4 bg-gray-50 border-t border-gray-100">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-gray-700">Your Progress</span>
+                <span class="text-sm font-semibold text-emerald-600">{{ user_progress.progress_percentage|floatformat:0 }}%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width: {{ user_progress.progress_percentage }}%"></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="grid lg:grid-cols-3 gap-8">
+        <!-- Lessons List -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-900">Lessons</h2>
+                </div>
+                
+                <div class="divide-y divide-gray-100">
+                    {% for lesson in lessons %}
+                    <a href="{% url 'learning:lesson_view' module.slug lesson.slug %}" 
+                       class="flex items-center gap-4 p-4 hover:bg-gray-50 transition-colors {{ lesson.is_locked|yesno:'opacity-50 pointer-events-none,' }}">
+                        <!-- Lesson Number / Status -->
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0
+                            {% if lesson.is_completed %}bg-emerald-100 text-emerald-600
+                            {% elif lesson.is_current %}bg-emerald-500 text-white
+                            {% else %}bg-gray-100 text-gray-400{% endif %}">
+                            {% if lesson.is_completed %}
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            {% elif lesson.is_locked %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                            {% else %}
+                            <span class="font-semibold">{{ forloop.counter }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Lesson Info -->
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-medium text-gray-900 truncate">{{ lesson.title }}</h3>
+                            <div class="flex items-center gap-4 text-sm text-gray-500 mt-1">
+                                <span class="flex items-center gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    {{ lesson.estimated_duration }} min
+                                </span>
+                                {% if lesson.has_quiz %}
+                                <span class="flex items-center gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                    </svg>
+                                    Has Quiz
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Arrow -->
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                    {% empty %}
+                    <div class="p-8 text-center text-gray-400">
+                        No lessons available yet
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Action Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                {% if first_lesson %}
+                {% if user_progress and user_progress.progress_percentage > 0 %}
+                <a href="{% url 'learning:lesson_view' module.slug current_lesson.slug %}" 
+                   class="block w-full px-6 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors text-center">
+                    Continue Learning
+                </a>
+                <p class="text-center text-sm text-gray-500 mt-3">Pick up where you left off</p>
+                {% else %}
+                <a href="{% url 'learning:lesson_view' module.slug first_lesson.slug %}" 
+                   class="block w-full px-6 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors text-center">
+                    Start Learning
+                </a>
+                <p class="text-center text-sm text-gray-500 mt-3">Begin your journey</p>
+                {% endif %}
+                {% else %}
+                <p class="text-center text-gray-500">No lessons available yet</p>
+                {% endif %}
+            </div>
+            
+            <!-- Learning Outcomes -->
+            {% if module.learning_outcomes %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-semibold text-gray-900 mb-4">What You'll Learn</h3>
+                <ul class="space-y-3">
+                    {% for outcome in module.learning_outcomes %}
+                    <li class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span class="text-gray-600 text-sm">{{ outcome }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            
+            <!-- Prerequisites -->
+            {% if module.prerequisites.all %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-semibold text-gray-900 mb-4">Prerequisites</h3>
+                <div class="space-y-3">
+                    {% for prereq in module.prerequisites.all %}
+                    <a href="{% url 'learning:module_detail' prereq.slug %}" 
+                       class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center"
+                             style="background-color: {{ prereq.category.color|default:'#10b981' }}20">
+                            <span class="text-xl">{{ prereq.icon|default:'📘' }}</span>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">{{ prereq.title }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Related Quizzes -->
+            {% if related_quizzes %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <h3 class="font-semibold text-gray-900 mb-4">Module Quizzes</h3>
+                <div class="space-y-3">
+                    {% for quiz in related_quizzes %}
+                    <a href="{% url 'assessments:quiz_detail' quiz.slug %}" 
+                       class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-sm font-medium text-gray-700">{{ quiz.title }}</span>
+                                <p class="text-xs text-gray-500">{{ quiz.questions.count }} questions</p>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Ask AI -->
+            <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl p-6 text-white">
+                <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="font-bold mb-2">Need Help?</h3>
+                <p class="text-emerald-100 text-sm mb-4">Ask our AI tutor about any concept in this module</p>
+                <a href="{% url 'ai_engine:tutor' %}?topic={{ module.title }}" 
+                   class="inline-flex items-center px-4 py-2 bg-white text-emerald-600 font-semibold rounded-lg hover:bg-emerald-50 transition-colors text-sm">
+                    Ask AI Tutor
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

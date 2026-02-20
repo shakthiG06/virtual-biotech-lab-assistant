@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Achievements - BioMentor{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="text-center mb-10">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-amber-100 flex items-center justify-center mb-4">
+            <span class="text-4xl">🏆</span>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-3">Achievements</h1>
+        <p class="text-gray-500">Earn badges by completing lessons, quizzes, and maintaining streaks</p>
+        
+        <!-- Stats -->
+        <div class="flex justify-center gap-8 mt-6">
+            <div class="text-center">
+                <p class="text-3xl font-bold text-amber-600">{{ unlocked_count }}</p>
+                <p class="text-sm text-gray-500">Unlocked</p>
+            </div>
+            <div class="text-center">
+                <p class="text-3xl font-bold text-gray-400">{{ total_count }}</p>
+                <p class="text-sm text-gray-500">Total</p>
+            </div>
+            <div class="text-center">
+                <p class="text-3xl font-bold text-emerald-600">{{ user.total_points }}</p>
+                <p class="text-sm text-gray-500">Points</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Achievement Categories -->
+    {% for category, achievements in achievements_by_category.items %}
+    <div class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">{{ category }}</h2>
+        
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {% for achievement in achievements %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center
+                {% if not achievement.unlocked %}opacity-50{% endif %}">
+                <!-- Badge -->
+                <div class="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center mb-3
+                    {% if achievement.unlocked %}bg-amber-100{% else %}bg-gray-100{% endif %}">
+                    <span class="text-4xl">{{ achievement.icon }}</span>
+                </div>
+                
+                <!-- Info -->
+                <h3 class="font-semibold text-gray-900 mb-1">{{ achievement.name }}</h3>
+                <p class="text-sm text-gray-500 mb-3">{{ achievement.description }}</p>
+                
+                <!-- Status -->
+                {% if achievement.unlocked %}
+                <div class="inline-flex items-center px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-medium">
+                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Unlocked {{ achievement.earned_at|date:"M d" }}
+                </div>
+                {% else %}
+                <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">
+                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    Locked
+                </div>
+                {% endif %}
+                
+                <!-- Points -->
+                <p class="text-xs text-gray-400 mt-2">+{{ achievement.points }} points</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+    <!-- Available Achievements -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- First Steps -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center opacity-50">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                <span class="text-4xl">👶</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-1">First Steps</h3>
+            <p class="text-sm text-gray-500 mb-3">Complete your first lesson</p>
+            <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">Locked</div>
+            <p class="text-xs text-gray-400 mt-2">+10 points</p>
+        </div>
+        
+        <!-- Quiz Master -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center opacity-50">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                <span class="text-4xl">🎯</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-1">Quiz Master</h3>
+            <p class="text-sm text-gray-500 mb-3">Score 100% on any quiz</p>
+            <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">Locked</div>
+            <p class="text-xs text-gray-400 mt-2">+50 points</p>
+        </div>
+        
+        <!-- Streak Starter -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center opacity-50">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                <span class="text-4xl">🔥</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-1">Streak Starter</h3>
+            <p class="text-sm text-gray-500 mb-3">Maintain a 7-day streak</p>
+            <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">Locked</div>
+            <p class="text-xs text-gray-400 mt-2">+25 points</p>
+        </div>
+        
+        <!-- Curious Mind -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center opacity-50">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                <span class="text-4xl">🤔</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-1">Curious Mind</h3>
+            <p class="text-sm text-gray-500 mb-3">Ask 10 questions to AI tutor</p>
+            <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">Locked</div>
+            <p class="text-xs text-gray-400 mt-2">+20 points</p>
+        </div>
+        
+        <!-- Module Mastery -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center opacity-50">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                <span class="text-4xl">📚</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-1">Module Master</h3>
+            <p class="text-sm text-gray-500 mb-3">Complete 5 modules</p>
+            <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">Locked</div>
+            <p class="text-xs text-gray-400 mt-2">+100 points</p>
+        </div>
+        
+        <!-- Night Owl -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center opacity-50">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                <span class="text-4xl">🦉</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-1">Night Owl</h3>
+            <p class="text-sm text-gray-500 mb-3">Study after midnight</p>
+            <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">Locked</div>
+            <p class="text-xs text-gray-400 mt-2">+15 points</p>
+        </div>
+        
+        <!-- Early Bird -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center opacity-50">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                <span class="text-4xl">🐦</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-1">Early Bird</h3>
+            <p class="text-sm text-gray-500 mb-3">Study before 6 AM</p>
+            <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">Locked</div>
+            <p class="text-xs text-gray-400 mt-2">+15 points</p>
+        </div>
+        
+        <!-- DNA Expert -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-center opacity-50">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
+                <span class="text-4xl">🧬</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-1">DNA Expert</h3>
+            <p class="text-sm text-gray-500 mb-3">Complete all genetics modules</p>
+            <div class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs font-medium">Locked</div>
+            <p class="text-xs text-gray-400 mt-2">+200 points</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

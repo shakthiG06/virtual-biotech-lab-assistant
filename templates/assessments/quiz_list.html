@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block title %}Quizzes - BioMentor{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Quizzes & Assessments</h1>
+            <p class="text-gray-500">Test your knowledge and track your progress</p>
+        </div>
+        
+        <!-- Filter Tabs -->
+        <div class="mt-4 md:mt-0 flex gap-2 bg-gray-100 rounded-lg p-1">
+            <a href="?filter=all" 
+               class="px-4 py-2 rounded-md text-sm font-medium transition-colors
+                   {% if filter == 'all' or not filter %}bg-white shadow text-gray-900{% else %}text-gray-600 hover:text-gray-900{% endif %}">
+                All
+            </a>
+            <a href="?filter=available" 
+               class="px-4 py-2 rounded-md text-sm font-medium transition-colors
+                   {% if filter == 'available' %}bg-white shadow text-gray-900{% else %}text-gray-600 hover:text-gray-900{% endif %}">
+                Available
+            </a>
+            <a href="?filter=completed" 
+               class="px-4 py-2 rounded-md text-sm font-medium transition-colors
+                   {% if filter == 'completed' %}bg-white shadow text-gray-900{% else %}text-gray-600 hover:text-gray-900{% endif %}">
+                Completed
+            </a>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-3 gap-4 mb-8">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-gray-900">{{ total_completed }}</p>
+                    <p class="text-sm text-gray-500">Completed</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-gray-900">{{ average_score|floatformat:0 }}%</p>
+                    <p class="text-sm text-gray-500">Avg Score</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-gray-900">{{ total_time }}</p>
+                    <p class="text-sm text-gray-500">Hours Studied</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quizzes List -->
+    {% if quizzes %}
+    <div class="space-y-4">
+        {% for quiz in quizzes %}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
+            <div class="flex items-center p-6">
+                <!-- Quiz Icon -->
+                <div class="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 mr-6"
+                     style="background-color: {{ quiz.module.category.color|default:'#10b981' }}20">
+                    <svg class="w-8 h-8" style="color: {{ quiz.module.category.color|default:'#10b981' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                    </svg>
+                </div>
+                
+                <!-- Quiz Info -->
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600">
+                            {{ quiz.module.category.name }}
+                        </span>
+                        {% if quiz.best_score %}
+                        <span class="px-2 py-0.5 text-xs rounded-full
+                            {% if quiz.best_score >= 80 %}bg-green-100 text-green-700
+                            {% elif quiz.best_score >= 60 %}bg-amber-100 text-amber-700
+                            {% else %}bg-red-100 text-red-700{% endif %}">
+                            Best: {{ quiz.best_score|floatformat:0 }}%
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <h3 class="text-lg font-semibold text-gray-900 truncate">{{ quiz.title }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">{{ quiz.description|truncatewords:15 }}</p>
+                    
+                    <!-- Quiz Meta -->
+                    <div class="flex items-center gap-4 mt-3 text-sm text-gray-500">
+                        <span class="flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            {{ quiz.questions.count }} questions
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            {{ quiz.time_limit|default:15 }} min
+                        </span>
+                        {% if quiz.attempts_count %}
+                        <span class="flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            {{ quiz.attempts_count }} attempt{{ quiz.attempts_count|pluralize }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Action Button -->
+                <div class="ml-6">
+                    <a href="{% url 'assessments:quiz_detail' quiz.slug %}" 
+                       class="inline-flex items-center px-6 py-2.5 rounded-lg font-semibold transition-colors
+                           {% if quiz.best_score %}bg-gray-100 text-gray-700 hover:bg-gray-200{% else %}bg-emerald-600 text-white hover:bg-emerald-700{% endif %}">
+                        {% if quiz.best_score %}
+                        Retake
+                        {% else %}
+                        Start Quiz
+                        {% endif %}
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            
+            {% if quiz.best_score %}
+            <!-- Progress indicator for completed quizzes -->
+            <div class="h-1 bg-gray-100">
+                <div class="h-full transition-all
+                    {% if quiz.best_score >= 80 %}bg-green-500
+                    {% elif quiz.best_score >= 60 %}bg-amber-500
+                    {% else %}bg-red-500{% endif %}" 
+                     style="width: {{ quiz.best_score }}%"></div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if quizzes.has_other_pages %}
+    <div class="mt-8 flex justify-center">
+        <nav class="flex items-center gap-2">
+            {% if quizzes.has_previous %}
+            <a href="?page={{ quizzes.previous_page_number }}{% if filter %}&filter={{ filter }}{% endif %}" 
+               class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Previous</a>
+            {% endif %}
+            
+            {% for page in quizzes.paginator.page_range %}
+            <a href="?page={{ page }}{% if filter %}&filter={{ filter }}{% endif %}" 
+               class="w-10 h-10 flex items-center justify-center rounded-lg transition-colors
+                   {% if page == quizzes.number %}bg-emerald-600 text-white{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                {{ page }}
+            </a>
+            {% endfor %}
+            
+            {% if quizzes.has_next %}
+            <a href="?page={{ quizzes.next_page_number }}{% if filter %}&filter={{ filter }}{% endif %}" 
+               class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Next</a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-16 bg-white rounded-xl border border-gray-100">
+        <div class="w-20 h-20 mx-auto rounded-full bg-gray-100 flex items-center justify-center mb-4">
+            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No quizzes found</h3>
+        <p class="text-gray-500 mb-6">Start learning modules to unlock quizzes</p>
+        <a href="{% url 'learning:explore' %}" class="px-6 py-2 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors">
+            Explore Modules
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+<!-- Footer -->
+<footer class="bg-white border-t border-gray-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <!-- Brand -->
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center space-x-2 mb-4">
+                    <div class="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-gray-900">BioMentor</span>
+                </div>
+                <p class="text-sm text-gray-500 max-w-md">
+                    AI-powered personalized biotechnology learning platform. Master complex concepts in molecular biology, genetics, and bioinformatics with adaptive content and intelligent assessments.
+                </p>
+            </div>
+            
+            <!-- Quick Links -->
+            <div>
+                <h4 class="text-sm font-semibold text-gray-900 mb-4">Learning</h4>
+                <ul class="space-y-2">
+                    <li><a href="{% url 'learning:explore' %}" class="text-sm text-gray-500 hover:text-emerald-600">Explore Modules</a></li>
+                    <li><a href="{% url 'learning:learning_paths' %}" class="text-sm text-gray-500 hover:text-emerald-600">Learning Paths</a></li>
+                    <li><a href="{% url 'assessments:quiz_list' %}" class="text-sm text-gray-500 hover:text-emerald-600">Practice Quizzes</a></li>
+                    <li><a href="{% url 'ai_engine:tutor' %}" class="text-sm text-gray-500 hover:text-emerald-600">AI Tutor</a></li>
+                </ul>
+            </div>
+            
+            <!-- Account -->
+            <div>
+                <h4 class="text-sm font-semibold text-gray-900 mb-4">Account</h4>
+                <ul class="space-y-2">
+                    <li><a href="{% url 'accounts:profile' %}" class="text-sm text-gray-500 hover:text-emerald-600">Profile</a></li>
+                    <li><a href="{% url 'analytics:dashboard' %}" class="text-sm text-gray-500 hover:text-emerald-600">Progress</a></li>
+                    <li><a href="{% url 'analytics:achievements' %}" class="text-sm text-gray-500 hover:text-emerald-600">Achievements</a></li>
+                    <li><a href="{% url 'accounts:settings' %}" class="text-sm text-gray-500 hover:text-emerald-600">Settings</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center">
+            <p class="text-xs text-gray-400">&copy; 2024 BioMentor. All rights reserved.</p>
+            <div class="flex items-center space-x-4 mt-4 sm:mt-0">
+                <span class="text-xs text-gray-400">Powered by AI</span>
+                <div class="flex items-center space-x-1">
+                    <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                    <span class="text-xs text-emerald-600 font-medium">Online</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }} - BioMentor{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Back Link -->
+    <a href="{% url 'assessments:quiz_list' %}" class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-6">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Quizzes
+    </a>
+    
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Quiz Header -->
+        <div class="p-8 text-center border-b border-gray-100" style="background: linear-gradient(135deg, {{ quiz.module.category.color|default:'#10b981' }}15 0%, {{ quiz.module.category.color|default:'#10b981' }}05 100%);">
+            <div class="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center mb-4"
+                 style="background-color: {{ quiz.module.category.color|default:'#10b981' }}30">
+                <svg class="w-10 h-10" style="color: {{ quiz.module.category.color|default:'#10b981' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                </svg>
+            </div>
+            
+            <span class="px-3 py-1 text-sm rounded-full mb-3 inline-block"
+                  style="background-color: {{ quiz.module.category.color|default:'#10b981' }}20; color: {{ quiz.module.category.color|default:'#10b981' }}">
+                {{ quiz.module.category.name }}
+            </span>
+            
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ quiz.title }}</h1>
+            <p class="text-gray-500 max-w-md mx-auto">{{ quiz.description }}</p>
+        </div>
+        
+        <!-- Quiz Info -->
+        <div class="p-6 border-b border-gray-100">
+            <div class="grid grid-cols-3 gap-6 text-center">
+                <div>
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-purple-100 flex items-center justify-center mb-2">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900">{{ quiz.questions.count }}</p>
+                    <p class="text-sm text-gray-500">Questions</p>
+                </div>
+                
+                <div>
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-blue-100 flex items-center justify-center mb-2">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900">{{ quiz.time_limit|default:15 }}</p>
+                    <p class="text-sm text-gray-500">Minutes</p>
+                </div>
+                
+                <div>
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 flex items-center justify-center mb-2">
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900">{{ quiz.points_per_question|default:10 }}</p>
+                    <p class="text-sm text-gray-500">Points Each</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Previous Attempts -->
+        {% if previous_attempts %}
+        <div class="p-6 border-b border-gray-100 bg-gray-50">
+            <h3 class="font-semibold text-gray-900 mb-4">Your Previous Attempts</h3>
+            
+            <div class="space-y-3">
+                {% for attempt in previous_attempts %}
+                <div class="flex items-center justify-between p-3 bg-white rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center
+                            {% if attempt.score >= 80 %}bg-green-100 text-green-600
+                            {% elif attempt.score >= 60 %}bg-amber-100 text-amber-600
+                            {% else %}bg-red-100 text-red-600{% endif %}">
+                            <span class="font-bold">{{ attempt.score|floatformat:0 }}%</span>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">{{ attempt.completed_at|date:"M d, Y" }}</p>
+                            <p class="text-xs text-gray-400">{{ attempt.completed_at|time:"g:i A" }}</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'assessments:quiz_results' attempt.id %}" 
+                       class="text-sm text-emerald-600 hover:underline">View Results</a>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if best_score %}
+            <div class="mt-4 p-3 bg-emerald-50 rounded-lg border border-emerald-100 text-center">
+                <p class="text-sm text-emerald-700">
+                    Your best score: <span class="font-bold">{{ best_score|floatformat:0 }}%</span>
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Instructions -->
+        <div class="p-6 border-b border-gray-100">
+            <h3 class="font-semibold text-gray-900 mb-3">Instructions</h3>
+            <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-start gap-2">
+                    <svg class="w-5 h-5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Read each question carefully before answering
+                </li>
+                <li class="flex items-start gap-2">
+                    <svg class="w-5 h-5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    {% if quiz.time_limit %}You have {{ quiz.time_limit }} minutes to complete the quiz{% else %}There is no time limit{% endif %}
+                </li>
+                <li class="flex items-start gap-2">
+                    <svg class="w-5 h-5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    You can navigate between questions using the navigator
+                </li>
+                <li class="flex items-start gap-2">
+                    <svg class="w-5 h-5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Your progress will be saved if you navigate away
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Start Button -->
+        <div class="p-6 bg-gray-50">
+            <form method="POST" action="{% url 'assessments:start_quiz' quiz.slug %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full px-8 py-4 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors text-lg">
+                    {% if previous_attempts %}Retake Quiz{% else %}Start Quiz{% endif %}
+                </button>
+            </form>
+            
+            {% if quiz.module %}
+            <p class="text-center text-sm text-gray-500 mt-4">
+                Related to: <a href="{% url 'learning:module_detail' quiz.module.slug %}" class="text-emerald-600 hover:underline">{{ quiz.module.title }}</a>
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
